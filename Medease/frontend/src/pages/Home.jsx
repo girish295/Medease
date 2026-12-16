@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   FiActivity,
@@ -7,12 +7,14 @@ import {
   FiCreditCard,
   FiHeadphones,
   FiHeart,
+  FiPlus,
   FiSearch,
   FiShield,
   FiTag,
   FiTruck,
   FiZap,
 } from 'react-icons/fi'
+import { apiFetch, getAccessToken } from '../api'
 
 const CATEGORY_CARDS = [
   {
@@ -65,9 +67,29 @@ const CATEGORY_CARDS = [
   },
 ]
 
-export default function Home() {
+export default function Home({ user, onAddToCart }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const [popular, setPopular] = useState([])
+
+  useEffect(() => {
+    apiFetch('/api/medicines/?ordering=-rating&page_size=4')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.results) setPopular(data.results)
+      })
+      .catch(() => {})
+  }, [user])
+
+  const handleQuickAdd = async (e, medId) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!getAccessToken()) {
+      navigate('/login')
+      return
+    }
+    if (onAddToCart) await onAddToCart(medId, 1)
+  }
 
   const handleHeroSearch = (e) => {
     e.preventDefault()
@@ -270,6 +292,47 @@ export default function Home() {
           </Link>
         ))}
       </div>
+
+      {/* Popular Products */}
+      {popular.length > 0 && (
+        <section style={{ marginBottom: 26 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div>
+              <h2 style={{ fontSize: '1.35rem' }}>Popular Products</h2>
+              <p className="med-meta" style={{ margin: '2px 0 0' }}>
+                Top-rated medicines trusted by customers.
+              </p>
+            </div>
+            <Link to="/medicines?ordering=-rating" className="btn btn-outline btn-sm">
+              View All <FiChevronRight />
+            </Link>
+          </div>
+          <div className="medicine-grid">
+            {popular.map((med) => (
+              <Link key={med.id} to={`/medicines/${med.id}`} className="med-card">
+                <div className="med-card-img-wrap">
+                  <img src={med.imageUrl} alt={med.title} />
+                </div>
+                <div className="med-card-body">
+                  <span className="med-meta">{med.category}</span>
+                  <div className="med-title">{med.title}</div>
+                  <div className="med-meta">{med.pack_size}</div>
+                  <div className="med-price-row">
+                    <span className="price">₹{Number(med.price).toFixed(2)}</span>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={(e) => handleQuickAdd(e, med.id)}
+                    >
+                      <FiPlus size={14} /> Add
+                    </button>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Why Choose MedEase */}
       <section className="why-banner">

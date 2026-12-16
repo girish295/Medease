@@ -568,6 +568,58 @@ button, input, select, textarea {
   z-index: 45;
 }
 
+.sidebar.pharmacy-theme {
+  background: linear-gradient(180deg, #064e3b 0%, #063b2d 100%);
+  border-right-color: rgba(255, 255, 255, 0.08);
+  color: #ecfdf5;
+}
+
+.sidebar.pharmacy-theme .sidebar-brand {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar.pharmacy-theme .brand-title {
+  color: #ffffff;
+}
+
+.sidebar.pharmacy-theme .brand-sub,
+.sidebar.pharmacy-theme .sidebar-section-label {
+  color: #a7f3d0;
+}
+
+.sidebar.pharmacy-theme .sidebar-link {
+  color: #d1fae5;
+}
+
+.sidebar.pharmacy-theme .sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.sidebar.pharmacy-theme .sidebar-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sidebar.pharmacy-theme .sidebar-footer {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar.pharmacy-theme .user-pill {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.sidebar.pharmacy-theme .btn-outline {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.sidebar.pharmacy-theme .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 .sidebar-brand {
   display: flex;
   align-items: center;

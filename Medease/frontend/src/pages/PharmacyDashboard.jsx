@@ -70,22 +70,22 @@ export default function PharmacyDashboard() {
         </div>
       </div>
 
-      {/* Four Number Cards */}
+      {/* Four Pastel Number Cards */}
       <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-label">Total Revenue</div>
+        <div className="stat-card" style={{ background: '#ecfdf5', borderColor: '#a7f3d0' }}>
+          <div className="stat-label" style={{ color: '#047857' }}>Total Revenue</div>
           <div className="stat-value">₹{Number(summary.total_revenue).toFixed(2)}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Total Orders</div>
+        <div className="stat-card" style={{ background: '#eff6ff', borderColor: '#bfdbfe' }}>
+          <div className="stat-label" style={{ color: '#1d4ed8' }}>Total Orders</div>
           <div className="stat-value">{summary.total_orders}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">My Medicines</div>
+        <div className="stat-card" style={{ background: '#fffbeb', borderColor: '#fde68a' }}>
+          <div className="stat-label" style={{ color: '#b45309' }}>My Medicines</div>
           <div className="stat-value">{summary.total_medicines}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Pending to Ship</div>
+        <div className="stat-card" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="stat-label" style={{ color: '#be123c' }}>Pending to Ship</div>
           <div className="stat-value">{summary.pending_to_ship}</div>
         </div>
       </div>

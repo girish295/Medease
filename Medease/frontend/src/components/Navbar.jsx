@@ -49,7 +49,7 @@ export default function Layout({ user, cartCount, onLogout, children }) {
         onClick={closeMobile}
       />
 
-      <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
+      <aside className={`sidebar ${user?.user_type === 'pharmacy' ? 'pharmacy-theme' : ''} ${mobileOpen ? 'open' : ''}`}>
         <Link to="/" className="sidebar-brand" onClick={closeMobile}>
           <span className="brand-mark">
             <FiActivity size={20} />

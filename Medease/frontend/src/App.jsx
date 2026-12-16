@@ -158,7 +158,7 @@ export default function App() {
       <LiveWallpaper />
       <Layout user={user} cartCount={cart.total_items} onLogout={handleLogout}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home user={user} onAddToCart={handleAddToCart} />} />
         <Route path="/login" element={<Login onLoginSuccess={loadSession} />} />
         <Route path="/register" element={<RegisterForm />} />
         <Route
