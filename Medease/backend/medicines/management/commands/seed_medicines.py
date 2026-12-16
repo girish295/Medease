@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from decimal import Decimal
 
@@ -33,7 +34,14 @@ def pick_medicine_image(category, pack_size, is_rx):
         filename = 'vitamins.svg'
     else:
         filename = 'tablets.svg'
-    return f'http://localhost:8000/static/meds/{filename}'
+    base = os.environ.get('BACKEND_URL')
+    if not base:
+        if os.environ.get('VERCEL'):
+            host = os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') or 'backend-ruby-seven-96.vercel.app'
+            base = f'https://{host}'
+        else:
+            base = 'http://localhost:8000'
+    return f'{base}/static/meds/{filename}'
 
 
 def build_seed_items():
