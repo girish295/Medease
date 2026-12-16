@@ -86,13 +86,16 @@ export default function App() {
         const userData = await res.json()
         setUser(userData)
         await getCart()
+        return userData
       } else {
         clearTokens()
         setUser(null)
         setCart(EMPTY_CART)
+        return null
       }
     } catch {
       setUser(null)
+      return null
     }
   }, [getCart])
 

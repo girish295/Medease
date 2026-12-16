@@ -33,8 +33,8 @@ export default function Login({ onLoginSuccess }) {
         return
       }
       saveTokens({ access: data.access, refresh: data.refresh })
-      await onLoginSuccess()
-      navigate('/medicines')
+      const userData = await onLoginSuccess()
+      navigate(userData?.user_type === 'pharmacy' ? '/pharmacy' : '/')
     } catch {
       setError('Unable to reach server. Make sure Django is running.')
     } finally {
