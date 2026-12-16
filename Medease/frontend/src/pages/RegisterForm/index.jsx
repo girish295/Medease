@@ -19,6 +19,15 @@ export default function RegisterForm() {
   const [showPass, setShowPass] = useState(false)
   const [userType, setUserType] = useState('customer')
   const [preferredCategory, setPreferredCategory] = useState('Pain Relief')
+
+  const [shopName, setShopName] = useState('')
+  const [licenseNumber, setLicenseNumber] = useState('')
+  const [shopPhone, setShopPhone] = useState('')
+  const [shopAddress, setShopAddress] = useState('')
+  const [shopCity, setShopCity] = useState('')
+  const [shopState, setShopState] = useState('')
+  const [shopPincode, setShopPincode] = useState('')
+
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -33,17 +42,29 @@ export default function RegisterForm() {
       return
     }
 
+    const payload = {
+      username,
+      email,
+      password,
+      user_type: userType,
+      preferred_category: userType === 'customer' ? preferredCategory : '',
+    }
+
+    if (userType === 'pharmacy') {
+      payload.shop_name = shopName
+      payload.license_number = licenseNumber
+      payload.shop_phone = shopPhone
+      payload.shop_address = shopAddress
+      payload.shop_city = shopCity
+      payload.shop_state = shopState
+      payload.shop_pincode = shopPincode
+    }
+
     setSubmitting(true)
     try {
       const res = await apiFetch('/api/users/register/', {
         method: 'POST',
-        body: JSON.stringify({
-          username,
-          email,
-          password,
-          user_type: userType,
-          preferred_category: userType === 'customer' ? preferredCategory : '',
-        }),
+        body: JSON.stringify(payload),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -78,11 +99,11 @@ export default function RegisterForm() {
             <FiActivity size={14} /> Join MedEase
           </div>
           <h1 style={{ color: '#fff', fontSize: '1.9rem', marginBottom: 10 }}>
-            One Platform for Buyers & Pharmacies
+            One Platform for Buyers &amp; Pharmacies
           </h1>
           <p style={{ opacity: 0.9, fontSize: '0.95rem' }}>
             Create a <strong>Customer</strong> account to order medicines and track deliveries,
-            or a <strong>Pharmacy</strong> account to list products and manage sales.
+            or a <strong>Pharmacy</strong> seller account with your shop address and drug license.
           </p>
         </div>
 
@@ -105,7 +126,7 @@ export default function RegisterForm() {
               fontSize: '0.85rem',
             }}
           >
-            <strong>Pharmacy:</strong> Manage catalogue, fulfill order rows &amp; view 7-day analytics.
+            <strong>Pharmacy Seller:</strong> Register your shop, license &amp; address to list medicines and fulfill orders.
           </div>
         </div>
       </div>
@@ -186,6 +207,107 @@ export default function RegisterForm() {
                 <option value="Skin Care">Skin Care</option>
                 <option value="Baby Care">Baby Care</option>
               </select>
+            </div>
+          )}
+
+          {userType === 'pharmacy' && (
+            <div
+              style={{
+                background: 'var(--surface-muted)',
+                border: '1px solid var(--border)',
+                borderRadius: 12,
+                padding: 14,
+                marginBottom: 14,
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 10, color: 'var(--primary-hover)' }}>
+                Pharmacy / Seller Details
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="reg-shop-name">Shop / Pharmacy Name</label>
+                <input
+                  id="reg-shop-name"
+                  className="input"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  placeholder="e.g. MedEase Central Pharmacy"
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="form-group">
+                  <label htmlFor="reg-license">Drug License No.</label>
+                  <input
+                    id="reg-license"
+                    className="input"
+                    value={licenseNumber}
+                    onChange={(e) => setLicenseNumber(e.target.value)}
+                    placeholder="e.g. DL-HYD-2024-8812"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="reg-shop-phone">Shop Phone</label>
+                  <input
+                    id="reg-shop-phone"
+                    className="input"
+                    value={shopPhone}
+                    onChange={(e) => setShopPhone(e.target.value)}
+                    placeholder="e.g. 9876501234"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="reg-shop-address">Shop Address</label>
+                <input
+                  id="reg-shop-address"
+                  className="input"
+                  value={shopAddress}
+                  onChange={(e) => setShopAddress(e.target.value)}
+                  placeholder="Street, building / landmark"
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="reg-shop-city">City</label>
+                  <input
+                    id="reg-shop-city"
+                    className="input"
+                    value={shopCity}
+                    onChange={(e) => setShopCity(e.target.value)}
+                    placeholder="Hyderabad"
+                    required
+                  />
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="reg-shop-state">State</label>
+                  <input
+                    id="reg-shop-state"
+                    className="input"
+                    value={shopState}
+                    onChange={(e) => setShopState(e.target.value)}
+                    placeholder="Telangana"
+                    required
+                  />
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="reg-shop-pincode">Pincode</label>
+                  <input
+                    id="reg-shop-pincode"
+                    className="input"
+                    value={shopPincode}
+                    onChange={(e) => setShopPincode(e.target.value)}
+                    placeholder="500033"
+                    required
+                  />
+                </div>
+              </div>
             </div>
           )}
 
