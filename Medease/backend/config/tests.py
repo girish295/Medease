@@ -169,3 +169,31 @@ class MedEaseAPITests(TestCase):
             res = self.client.get('/api/orders/')
             self.assertEqual(res.status_code, 200)
             self.assertEqual(len(res.data), 2)
+
+    def test_pharmacy_restock_from_company_workflow(self):
+        priya_tokens = self._login('Priya')
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {priya_tokens['access']}")
+
+        # Mark medicine 1 out of stock
+        self.assertEqual(
+            self.client.patch('/api/pharmacy/medicines/1/', {'availability': 'Out of Stock'}, format='json').status_code,
+            200,
+        )
+
+        # Order from manufacturer
+        restock = self.client.post('/api/pharmacy/restocks/', {'medicine': 1, 'quantity': 50}, format='json')
+        self.assertEqual(restock.status_code, 201)
+        rid = restock.data['id']
+        self.assertEqual(restock.data['status'], 'ordered')
+
+        # Advance ordered -> in_transit -> received
+        r1 = self.client.patch(f'/api/pharmacy/restocks/{rid}/', {}, format='json')
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r1.data['status'], 'in_transit')
+
+        r2 = self.client.patch(f'/api/pharmacy/restocks/{rid}/', {}, format='json')
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.data['status'], 'received')
+
+        # Medicine 1 is automatically back In Stock
+        self.assertEqual(Medicine.objects.get(pk=1).availability, 'In Stock')

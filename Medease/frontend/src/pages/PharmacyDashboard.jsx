@@ -44,7 +44,7 @@ export default function PharmacyDashboard() {
     )
   }
 
-  const { summary, still_to_ship, daily_sales, top_medicines, items_by_status } = data
+  const { summary, still_to_ship, daily_sales, top_medicines, items_by_status, out_of_stock } = data
   const maxRev = Math.max(...daily_sales.map((d) => d.revenue), 1)
 
   return (
@@ -205,6 +205,35 @@ export default function PharmacyDashboard() {
           ))}
         </div>
       </div>
+
+      {out_of_stock?.length > 0 && (
+        <div className="card" style={{ marginTop: 20, borderColor: '#fecdd3', background: '#fff1f2' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <h2 style={{ fontSize: '1.1rem', color: '#be123c' }}>
+              Out of Stock Alerts ({out_of_stock.length})
+            </h2>
+            <Link to="/pharmacy/medicines" className="btn btn-primary btn-sm">
+              Order from Company
+            </Link>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {out_of_stock.map((med) => (
+              <div
+                key={med.id}
+                style={{
+                  background: '#fff',
+                  border: '1px solid #fecdd3',
+                  borderRadius: 8,
+                  padding: '8px 12px',
+                  fontSize: '0.86rem',
+                }}
+              >
+                <strong>{med.title}</strong> · <span className="med-meta">{med.manufacturer}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

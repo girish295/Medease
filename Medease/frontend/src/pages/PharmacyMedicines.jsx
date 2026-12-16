@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiEdit2, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi'
+import { FiEdit2, FiPackage, FiPlus, FiSearch, FiTrash2, FiTruck } from 'react-icons/fi'
 import { BeatLoader } from 'react-spinners'
-import { apiFetch } from '../api'
+import { apiFetch, getErrorMessage } from '../api'
 
 export default function PharmacyMedicines({ notify }) {
   const [medicines, setMedicines] = useState([])
+  const [restocks, setRestocks] = useState([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const loadRestocks = () => {
+    apiFetch('/api/pharmacy/restocks/')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setRestocks(Array.isArray(data) ? data : data.results || []))
+      .catch(() => {})
+  }
 
   const loadMedicines = () => {
     setLoading(true)
@@ -38,6 +46,7 @@ export default function PharmacyMedicines({ notify }) {
 
   useEffect(() => {
     loadMedicines()
+    loadRestocks()
   }, [page, searchQuery])
 
   const handleDelete = async (id, title) => {
@@ -48,6 +57,51 @@ export default function PharmacyMedicines({ notify }) {
     if (res.status === 204 || res.ok) {
       if (notify) notify(`Deleted "${title}".`)
       loadMedicines()
+    }
+  }
+
+  const handleToggleStock = async (med) => {
+    const nextAvail = med.availability === 'In Stock' ? 'Out of Stock' : 'In Stock'
+    const res = await apiFetch(`/api/pharmacy/medicines/${med.id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ availability: nextAvail }),
+    })
+    if (res.ok) {
+      if (notify) notify(`${med.title} marked ${nextAvail}.`)
+      loadMedicines()
+    }
+  }
+
+  const handleOrderFromCompany = async (med) => {
+    const res = await apiFetch('/api/pharmacy/restocks/', {
+      method: 'POST',
+      body: JSON.stringify({ medicine: med.id, quantity: 50 }),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      if (notify) notify(getErrorMessage(data, 'Could not place restock order.'), 'error')
+      return
+    }
+    if (notify) notify(`Ordered 50 packs of ${med.title} from ${med.manufacturer}!`)
+    loadRestocks()
+  }
+
+  const handleAdvanceRestock = async (restockId) => {
+    const res = await apiFetch(`/api/pharmacy/restocks/${restockId}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({}),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      if (notify) notify(getErrorMessage(data, 'Could not update restock order.'), 'error')
+      return
+    }
+    setRestocks((prev) => prev.map((r) => (r.id === restockId ? data : r)))
+    if (data.status === 'received') {
+      if (notify) notify(`${data.medicine_title} received & marked In Stock!`)
+      loadMedicines()
+    } else if (notify) {
+      notify(`Restock for ${data.medicine_title} is now ${data.status.replace('_', ' ')}.`)
     }
   }
 
@@ -113,7 +167,7 @@ export default function PharmacyMedicines({ notify }) {
                     <th>Category</th>
                     <th>Pack Size</th>
                     <th>Price</th>
-                    <th>Availability</th>
+                    <th>Stock</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -136,9 +190,33 @@ export default function PharmacyMedicines({ notify }) {
                       <td>{med.category}</td>
                       <td>{med.pack_size}</td>
                       <td>₹{Number(med.price).toFixed(2)}</td>
-                      <td>{med.availability}</td>
                       <td>
-                        <div style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStock(med)}
+                          className="status-badge"
+                          title="Click to toggle stock status"
+                          style={{
+                            border: 'none',
+                            cursor: 'pointer',
+                            background: med.availability === 'In Stock' ? '#dcfce7' : '#fee2e2',
+                            color: med.availability === 'In Stock' ? '#16a34a' : '#dc2626',
+                          }}
+                        >
+                          {med.availability}
+                        </button>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          {med.availability === 'Out of Stock' && (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => handleOrderFromCompany(med)}
+                            >
+                              <FiTruck size={13} /> Order from Company
+                            </button>
+                          )}
                           <Link
                             to={`/pharmacy/medicines/${med.id}/edit`}
                             className="btn btn-outline btn-sm"
@@ -150,7 +228,7 @@ export default function PharmacyMedicines({ notify }) {
                             className="btn btn-danger-outline btn-sm"
                             onClick={() => handleDelete(med.id, med.title)}
                           >
-                            <FiTrash2 /> Delete
+                            <FiTrash2 />
                           </button>
                         </div>
                       </td>
@@ -168,6 +246,7 @@ export default function PharmacyMedicines({ notify }) {
               alignItems: 'center',
               gap: 14,
               marginTop: 20,
+              marginBottom: 32,
             }}
           >
             <button
@@ -192,6 +271,88 @@ export default function PharmacyMedicines({ notify }) {
           </div>
         </>
       )}
+
+      {/* Manufacturer Restock Orders */}
+      <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <FiPackage color="#0d9488" />
+          <h2 style={{ fontSize: '1.1rem' }}>Manufacturer Restock Orders</h2>
+        </div>
+
+        {restocks.length === 0 ? (
+          <div style={{ padding: 24 }} className="med-meta">
+            No company restock orders yet. Toggle any medicine to &quot;Out of Stock&quot; and click &quot;Order from Company&quot;.
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Company / Manufacturer</th>
+                  <th>Qty</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {restocks.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.medicine_title}</div>
+                      <div className="med-meta">{r.medicine_pack_size}</div>
+                    </td>
+                    <td>{r.manufacturer}</td>
+                    <td>{r.quantity} packs</td>
+                    <td>
+                      <span
+                        className="status-badge"
+                        style={{
+                          background:
+                            r.status === 'received'
+                              ? '#dcfce7'
+                              : r.status === 'in_transit'
+                                ? '#fef3c7'
+                                : '#dbeafe',
+                          color:
+                            r.status === 'received'
+                              ? '#16a34a'
+                              : r.status === 'in_transit'
+                                ? '#d97706'
+                                : '#2563eb',
+                        }}
+                      >
+                        {r.status.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td>
+                      {r.next_status === 'in_transit' && (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleAdvanceRestock(r.id)}
+                        >
+                          Mark In Transit
+                        </button>
+                      )}
+                      {r.next_status === 'received' && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => handleAdvanceRestock(r.id)}
+                        >
+                          Mark Received &amp; Restock
+                        </button>
+                      )}
+                      {!r.next_status && <span className="med-meta">In Stock</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

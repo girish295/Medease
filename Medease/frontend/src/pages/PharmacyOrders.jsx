@@ -3,8 +3,11 @@ import { BeatLoader } from 'react-spinners'
 import { apiFetch, getErrorMessage } from '../api'
 import StatusBadge from '../components/StatusBadge'
 
+const STATUS_TABS = ['all', 'placed', 'shipped', 'delivered', 'cancelled']
+
 export default function PharmacyOrders({ notify }) {
   const [items, setItems] = useState([])
+  const [statusFilter, setStatusFilter] = useState('all')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -51,14 +54,40 @@ export default function PharmacyOrders({ notify }) {
     )
   }
 
+  const filtered =
+    statusFilter === 'all'
+      ? items
+      : items.filter((item) => item.status === statusFilter)
+
   return (
     <div className="container">
-      <h1 style={{ marginBottom: 20 }}>Pharmacy Orders</h1>
+      <h1 style={{ marginBottom: 16 }}>Pharmacy Orders</h1>
       {error && <div className="alert alert-error">{error}</div>}
 
-      {items.length === 0 ? (
+      {/* Status Filter Tabs */}
+      <div className="pill-row">
+        {STATUS_TABS.map((tab) => {
+          const count =
+            tab === 'all'
+              ? items.length
+              : items.filter((i) => i.status === tab).length
+          return (
+            <button
+              key={tab}
+              type="button"
+              className={`filter-pill ${statusFilter === tab ? 'active' : ''}`}
+              onClick={() => setStatusFilter(tab)}
+              style={{ textTransform: 'capitalize' }}
+            >
+              {tab} ({count})
+            </button>
+          )
+        })}
+      </div>
+
+      {filtered.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: 40 }}>
-          <h3>No order items yet</h3>
+          <h3>No {statusFilter === 'all' ? '' : statusFilter} order items</h3>
           <p className="med-meta">Orders containing your medicines will appear here.</p>
         </div>
       ) : (
@@ -69,6 +98,7 @@ export default function PharmacyOrders({ notify }) {
                 <tr>
                   <th>Order #</th>
                   <th>Medicine</th>
+                  <th>Scheduled Slot</th>
                   <th>Qty</th>
                   <th>Amount</th>
                   <th>Status</th>
@@ -76,7 +106,7 @@ export default function PharmacyOrders({ notify }) {
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
+                {filtered.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <strong>{item.order_number}</strong>
@@ -85,6 +115,16 @@ export default function PharmacyOrders({ notify }) {
                     <td>
                       <div style={{ fontWeight: 600 }}>{item.medicine_title}</div>
                       <div className="med-meta">{item.medicine_pack_size}</div>
+                    </td>
+                    <td>
+                      {item.delivery_date || item.delivery_time_slot ? (
+                        <div>
+                          <div style={{ fontWeight: 600 }}>{item.delivery_date || '—'}</div>
+                          <div className="med-meta">{item.delivery_time_slot}</div>
+                        </div>
+                      ) : (
+                        <span className="med-meta">Standard</span>
+                      )}
                     </td>
                     <td>{item.quantity}</td>
                     <td style={{ fontWeight: 700 }}>₹{Number(item.amount).toFixed(2)}</td>

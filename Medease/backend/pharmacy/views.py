@@ -12,8 +12,13 @@ from rest_framework.views import APIView
 from medicines.models import Medicine
 from medicines.views import MedicinePagination
 from orders.models import OrderItem
+from .models import RestockOrder
 from .permissions import IsMedicineOwner, IsPharmacyUser
-from .serializers import PharmacyMedicineSerializer, PharmacyOrderItemSerializer
+from .serializers import (
+    PharmacyMedicineSerializer,
+    PharmacyOrderItemSerializer,
+    RestockOrderSerializer,
+)
 
 
 class PharmacyMedicineListCreateView(generics.ListCreateAPIView):
@@ -151,6 +156,11 @@ class PharmacyDashboardView(APIView):
             for status_key in ('placed', 'shipped', 'delivered', 'cancelled')
         }
 
+        out_of_stock = list(
+            Medicine.objects.filter(pharmacy=user, availability='Out of Stock')
+            .values('id', 'title', 'manufacturer', 'pack_size')
+        )
+
         return Response({
             'summary': {
                 'total_revenue': f"{total_revenue:.2f}",
@@ -162,4 +172,55 @@ class PharmacyDashboardView(APIView):
             'daily_sales': daily_sales,
             'top_medicines': top_medicines,
             'items_by_status': items_by_status,
+            'out_of_stock': out_of_stock,
         })
+
+
+class RestockOrderListCreateView(generics.ListCreateAPIView):
+    serializer_class = RestockOrderSerializer
+    permission_classes = [permissions.IsAuthenticated, IsPharmacyUser]
+
+    def get_queryset(self):
+        return (
+            RestockOrder.objects.filter(pharmacy=self.request.user)
+            .select_related('medicine')
+            .order_by('-created_at')
+        )
+
+    def perform_create(self, serializer):
+        med = serializer.validated_data['medicine']
+        serializer.save(
+            pharmacy=self.request.user,
+            manufacturer=med.manufacturer,
+            status='ordered',
+        )
+
+
+class RestockOrderAdvanceView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsPharmacyUser]
+
+    @transaction.atomic
+    def patch(self, request, pk):
+        restock = get_object_or_404(RestockOrder, pk=pk)
+        if restock.pharmacy_id != request.user.id:
+            return Response(
+                {'detail': 'You do not have permission to update this restock order.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        transitions = {'ordered': 'in_transit', 'in_transit': 'received'}
+        next_status = transitions.get(restock.status)
+        if not next_status:
+            return Response(
+                {'detail': 'This restock order has already been received.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        restock.status = next_status
+        restock.save()
+
+        if next_status == 'received':
+            restock.medicine.availability = 'In Stock'
+            restock.medicine.save(update_fields=['availability'])
+
+        return Response(RestockOrderSerializer(restock).data)

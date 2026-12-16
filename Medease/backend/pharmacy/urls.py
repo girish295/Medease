@@ -6,6 +6,8 @@ from .views import (
     PharmacyMedicineListCreateView,
     PharmacyOrderItemAdvanceView,
     PharmacyOrderListView,
+    RestockOrderAdvanceView,
+    RestockOrderListCreateView,
 )
 
 urlpatterns = [
@@ -14,4 +16,6 @@ urlpatterns = [
     path('orders/', PharmacyOrderListView.as_view(), name='pharmacy-order-list'),
     path('orders/<int:pk>/', PharmacyOrderItemAdvanceView.as_view(), name='pharmacy-order-advance'),
     path('dashboard/', PharmacyDashboardView.as_view(), name='pharmacy-dashboard'),
+    path('restocks/', RestockOrderListCreateView.as_view(), name='pharmacy-restock-list'),
+    path('restocks/<int:pk>/', RestockOrderAdvanceView.as_view(), name='pharmacy-restock-advance'),
 ]
