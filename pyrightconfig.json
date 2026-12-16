@@ -1,0 +1,7 @@
+{
+  "venvPath": "Medease",
+  "venv": "venv",
+  "extraPaths": [
+    "Medease/backend"
+  ]
+}

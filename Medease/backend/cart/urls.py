@@ -1,0 +1,9 @@
+from django.urls import path
+
+from .views import CartAddView, CartDetailView, CartItemUpdateDeleteView
+
+urlpatterns = [
+    path('', CartDetailView.as_view(), name='cart-detail'),
+    path('add/', CartAddView.as_view(), name='cart-add'),
+    path('items/<int:pk>/', CartItemUpdateDeleteView.as_view(), name='cart-item-detail'),
+]

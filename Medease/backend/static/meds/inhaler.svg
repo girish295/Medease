@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="300" fill="url(#bg)"/>
+  <!-- Inhaler -->
+  <rect x="115" y="45" width="56" height="45" rx="8" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M105,82 h76 v105 h46 a12,12 0 0 1 12,12 v36 a12,12 0 0 1 -12,12 h-92 a30,30 0 0 1 -30,-30 z" fill="#0d9488" stroke="#0f766e" stroke-width="3"/>
+  <rect x="122" y="108" width="42" height="58" rx="6" fill="#ffffff" opacity="0.9"/>
+  <rect x="218" y="198" width="22" height="38" rx="4" fill="#14b8a6"/>
+</svg>

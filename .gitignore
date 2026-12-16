@@ -1,0 +1,9 @@
+.venv/
+Medease/venv/
+**/__pycache__/
+*.pyc
+*.sqlite3
+Medease/frontend/node_modules/
+Medease/frontend/dist/
+Medease/frontend/.env
+.vscode/
