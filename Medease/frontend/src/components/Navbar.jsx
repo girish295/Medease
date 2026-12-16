@@ -1,46 +1,38 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   FiActivity,
   FiBarChart2,
   FiBox,
+  FiFileText,
+  FiHome,
   FiLogOut,
   FiMenu,
   FiPackage,
+  FiSearch,
   FiShoppingBag,
   FiShoppingCart,
   FiX,
 } from 'react-icons/fi'
 
-const PAGE_TITLES = [
-  { prefix: '/pharmacy/medicines/new', title: 'Add Medicine' },
-  { prefix: '/pharmacy/medicines', title: 'My Medicines' },
-  { prefix: '/pharmacy/orders', title: 'Pharmacy Orders' },
-  { prefix: '/pharmacy', title: 'Pharmacy Dashboard' },
-  { prefix: '/medicines', title: 'Medicine Catalogue' },
-  { prefix: '/cart', title: 'Your Cart' },
-  { prefix: '/checkout', title: 'Checkout' },
-  { prefix: '/orders', title: 'My Orders' },
-  { prefix: '/login', title: 'Sign In' },
-  { prefix: '/register', title: 'Create Account' },
-  { prefix: '/', title: 'Welcome to MedEase' },
-]
-
 export default function Layout({ user, cartCount, onLogout, children }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [topSearch, setTopSearch] = useState('')
 
   const isActive = (path) =>
-    location.pathname === path || location.pathname.startsWith(`${path}/`)
-
-  const currentTitle =
-    PAGE_TITLES.find((p) =>
-      p.prefix === '/'
-        ? location.pathname === '/'
-        : location.pathname.startsWith(p.prefix)
-    )?.title || 'MedEase'
+    path === '/'
+      ? location.pathname === '/'
+      : location.pathname === path || location.pathname.startsWith(`${path}/`)
 
   const closeMobile = () => setMobileOpen(false)
+
+  const handleTopSearch = (e) => {
+    e.preventDefault()
+    const q = topSearch.trim()
+    navigate(q ? `/medicines?search=${encodeURIComponent(q)}` : '/medicines')
+  }
 
   return (
     <div className="app-shell">
@@ -49,26 +41,34 @@ export default function Layout({ user, cartCount, onLogout, children }) {
         onClick={closeMobile}
       />
 
-      <aside className={`sidebar ${user?.user_type === 'pharmacy' ? 'pharmacy-theme' : ''} ${mobileOpen ? 'open' : ''}`}>
+      <aside className={`sidebar pharmacy-theme ${mobileOpen ? 'open' : ''}`}>
         <Link to="/" className="sidebar-brand" onClick={closeMobile}>
           <span className="brand-mark">
             <FiActivity size={20} />
           </span>
           <div>
             <div className="brand-title">MedEase</div>
-            <div className="brand-sub">Online Pharmacy</div>
+            <div className="brand-sub">Medicines. Health. Delivered.</div>
           </div>
         </Link>
 
         <nav className="sidebar-nav">
-          <div className="sidebar-section-label">Browse</div>
+          <Link
+            to="/"
+            onClick={closeMobile}
+            className={`sidebar-link ${isActive('/') ? 'active' : ''}`}
+          >
+            <FiHome size={17} />
+            <span>Home</span>
+          </Link>
+
           <Link
             to="/medicines"
             onClick={closeMobile}
             className={`sidebar-link ${isActive('/medicines') ? 'active' : ''}`}
           >
             <FiBox size={17} />
-            <span>Medicines</span>
+            <span>Shop</span>
           </Link>
 
           {user && (
@@ -80,6 +80,15 @@ export default function Layout({ user, cartCount, onLogout, children }) {
               >
                 <FiPackage size={17} />
                 <span>My Orders</span>
+              </Link>
+
+              <Link
+                to="/medicines"
+                onClick={closeMobile}
+                className="sidebar-link"
+              >
+                <FiFileText size={17} />
+                <span>Prescriptions</span>
               </Link>
 
               {user.user_type === 'pharmacy' && (
@@ -128,7 +137,7 @@ export default function Layout({ user, cartCount, onLogout, children }) {
                   <div
                     style={{
                       fontSize: '0.74rem',
-                      color: 'var(--text-subtle)',
+                      opacity: 0.8,
                       textTransform: 'capitalize',
                     }}
                   >
@@ -175,7 +184,14 @@ export default function Layout({ user, cartCount, onLogout, children }) {
             <span>Menu</span>
           </button>
 
-          <div className="topbar-title">{currentTitle}</div>
+          <form onSubmit={handleTopSearch} className="topbar-search">
+            <FiSearch size={15} color="#64827d" />
+            <input
+              placeholder="Search medicines, brands, health products..."
+              value={topSearch}
+              onChange={(e) => setTopSearch(e.target.value)}
+            />
+          </form>
 
           <div className="topbar-right">
             {user && (
