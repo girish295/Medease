@@ -39,6 +39,8 @@ class OrderListSerializer(serializers.ModelSerializer):
             'item_count',
             'is_paid',
             'payment_method',
+            'delivery_date',
+            'delivery_time_slot',
         ]
 
     def get_item_count(self, obj):
@@ -61,6 +63,8 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             'payment_method',
             'is_paid',
             'doctor_name',
+            'delivery_date',
+            'delivery_time_slot',
             'can_cancel',
             'address_details',
             'items',
@@ -89,4 +93,6 @@ class AddressInputSerializer(serializers.Serializer):
 class CheckoutSerializer(serializers.Serializer):
     payment_method = serializers.ChoiceField(choices=['COD', 'CARD'])
     doctor_name = serializers.CharField(required=False, allow_blank=True, default='')
+    delivery_date = serializers.DateField(required=False, allow_null=True, default=None)
+    delivery_time_slot = serializers.CharField(required=False, allow_blank=True, default='')
     address = AddressInputSerializer()

@@ -143,6 +143,12 @@ export default function OrderDetail({ notify }) {
               <strong>Doctor:</strong> {order.doctor_name}
             </div>
           )}
+          {(order.delivery_date || order.delivery_time_slot) && (
+            <div style={{ marginTop: 8, fontSize: '0.88rem' }}>
+              <strong>Scheduled:</strong>{' '}
+              {order.delivery_date || '—'} {order.delivery_time_slot ? `(${order.delivery_time_slot})` : ''}
+            </div>
+          )}
         </div>
 
         <div className="card">

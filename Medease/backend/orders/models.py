@@ -43,6 +43,8 @@ class Order(models.Model):
         default='placed',
     )
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    delivery_date = models.DateField(null=True, blank=True)
+    delivery_time_slot = models.CharField(max_length=50, blank=True, default='')
     created_at = models.DateTimeField(default=timezone.now)
 
     @property

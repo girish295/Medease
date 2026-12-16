@@ -66,6 +66,8 @@ class CheckoutView(APIView):
             pincode=addr['pincode'],
             status='placed',
             total_amount=total_amount,
+            delivery_date=data.get('delivery_date'),
+            delivery_time_slot=data.get('delivery_time_slot', ''),
         )
 
         for cart_item in cart_items:

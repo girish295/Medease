@@ -1,14 +1,26 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { FiCalendar, FiClock } from 'react-icons/fi'
 import { apiFetch, getErrorMessage } from '../api'
+
+const TIME_SLOTS = [
+  '09:00 AM - 12:00 PM',
+  '12:00 PM - 03:00 PM',
+  '03:00 PM - 06:00 PM',
+  '06:00 PM - 09:00 PM',
+]
 
 export default function Checkout({ cart, onOrderPlaced, notify }) {
   const navigate = useNavigate()
   const items = cart.items || []
   const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
+  const todayStr = new Date().toISOString().split('T')[0]
+
   const [paymentMethod, setPaymentMethod] = useState('COD')
   const [doctorName, setDoctorName] = useState('')
+  const [deliveryDate, setDeliveryDate] = useState(todayStr)
+  const [deliveryTimeSlot, setDeliveryTimeSlot] = useState(TIME_SLOTS[0])
   const [address, setAddress] = useState({
     full_name: '',
     phone: '',
@@ -34,6 +46,8 @@ export default function Checkout({ cart, onOrderPlaced, notify }) {
         body: JSON.stringify({
           payment_method: paymentMethod,
           doctor_name: doctorName,
+          delivery_date: deliveryDate || null,
+          delivery_time_slot: deliveryTimeSlot,
           address,
         }),
       })
@@ -153,16 +167,63 @@ export default function Checkout({ cart, onOrderPlaced, notify }) {
             />
           </div>
 
-          <div className="form-group">
-            <label>Payment Method</label>
-            <select
-              className="select"
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
-            >
-              <option value="COD">Cash on Delivery (COD)</option>
-              <option value="CARD">Card</option>
-            </select>
+          <div
+            style={{
+              background: 'var(--surface-muted)',
+              border: '1px solid var(--border)',
+              borderRadius: 12,
+              padding: 14,
+              marginBottom: 14,
+            }}
+          >
+            <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 10, color: 'var(--primary-hover)' }}>
+              Schedule Delivery &amp; Payment
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="checkout-date" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <FiCalendar size={14} /> Schedule Date
+              </label>
+              <input
+                id="checkout-date"
+                type="date"
+                min={todayStr}
+                className="input"
+                value={deliveryDate}
+                onChange={(e) => setDeliveryDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <FiClock size={14} /> Time Slot
+              </label>
+              <div className="pill-row" style={{ marginBottom: 0 }}>
+                {TIME_SLOTS.map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    className={`filter-pill ${deliveryTimeSlot === slot ? 'active' : ''}`}
+                    onClick={() => setDeliveryTimeSlot(slot)}
+                  >
+                    {slot}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label>Payment Method</label>
+              <select
+                className="select"
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
+                <option value="COD">Cash on Delivery (COD)</option>
+                <option value="CARD">Card</option>
+              </select>
+            </div>
           </div>
 
           <button
