@@ -187,8 +187,16 @@ class Command(BaseCommand):
         )
         if created or not priya.has_usable_password():
             priya.set_password('secret123')
-            priya.user_type = 'pharmacy'
-            priya.save()
+        priya.user_type = 'pharmacy'
+        if not priya.shop_name:
+            priya.shop_name = 'MedEase Central Pharmacy'
+            priya.license_number = 'DL-HYD-2024-8812'
+            priya.shop_phone = '9876501234'
+            priya.shop_address = '42 Jubilee Hills Road'
+            priya.shop_city = 'Hyderabad'
+            priya.shop_state = 'Telangana'
+            priya.shop_pincode = '500033'
+        priya.save()
 
         arjun, created = User.objects.get_or_create(
             username='Arjun',

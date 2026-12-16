@@ -25,6 +25,13 @@ class User(AbstractUser):
         blank=True,
         default='',
     )
+    shop_name = models.CharField(max_length=255, blank=True, default='')
+    license_number = models.CharField(max_length=100, blank=True, default='')
+    shop_phone = models.CharField(max_length=30, blank=True, default='')
+    shop_address = models.TextField(blank=True, default='')
+    shop_city = models.CharField(max_length=100, blank=True, default='')
+    shop_state = models.CharField(max_length=100, blank=True, default='')
+    shop_pincode = models.CharField(max_length=20, blank=True, default='')
 
     def __str__(self):
         return f"{self.username} ({self.user_type})"
