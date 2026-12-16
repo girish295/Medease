@@ -1,5 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import {
+  FiActivity,
+  FiCheck,
+  FiEye,
+  FiEyeOff,
+  FiShoppingBag,
+  FiUser,
+} from 'react-icons/fi'
 import { apiFetch, getErrorMessage } from '../../api'
 
 export default function RegisterForm() {
@@ -8,10 +16,13 @@ export default function RegisterForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPass, setShowPass] = useState(false)
   const [userType, setUserType] = useState('customer')
   const [preferredCategory, setPreferredCategory] = useState('Pain Relief')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -48,16 +59,94 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: 460, paddingTop: 40 }}>
-      <div className="card">
-        <h1 style={{ fontSize: '1.5rem', marginBottom: 6 }}>Create Account</h1>
-        <p className="med-meta" style={{ marginTop: 0, marginBottom: 20 }}>
-          Join MedEase as a customer or a pharmacy partner.
+    <div className="auth-wrap">
+      <div className="auth-showcase">
+        <div>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: 'rgba(255,255,255,0.16)',
+              padding: '5px 12px',
+              borderRadius: 999,
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              marginBottom: 18,
+            }}
+          >
+            <FiActivity size={14} /> Join MedEase
+          </div>
+          <h1 style={{ color: '#fff', fontSize: '1.9rem', marginBottom: 10 }}>
+            One Platform for Buyers & Pharmacies
+          </h1>
+          <p style={{ opacity: 0.9, fontSize: '0.95rem' }}>
+            Create a <strong>Customer</strong> account to order medicines and track deliveries,
+            or a <strong>Pharmacy</strong> account to list products and manage sales.
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gap: 10, marginTop: 24 }}>
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.12)',
+              borderRadius: 10,
+              padding: '10px 14px',
+              fontSize: '0.85rem',
+            }}
+          >
+            <strong>Customer:</strong> Access Prescription Medicines, persistent Cart &amp; Orders.
+          </div>
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.12)',
+              borderRadius: 10,
+              padding: '10px 14px',
+              fontSize: '0.85rem',
+            }}
+          >
+            <strong>Pharmacy:</strong> Manage catalogue, fulfill order rows &amp; view 7-day analytics.
+          </div>
+        </div>
+      </div>
+
+      <div className="auth-card">
+        <h2 style={{ fontSize: '1.5rem', marginBottom: 6 }}>Create Account</h2>
+        <p className="med-meta" style={{ marginTop: 0, marginBottom: 16 }}>
+          Choose your account type to get started.
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
+          <div className="role-grid">
+            <button
+              type="button"
+              className={`role-card ${userType === 'customer' ? 'active' : ''}`}
+              onClick={() => setUserType('customer')}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700 }}>
+                <FiUser size={16} /> Customer
+              </div>
+              <div className="med-meta" style={{ marginTop: 3 }}>
+                Buy &amp; track medicines
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className={`role-card ${userType === 'pharmacy' ? 'active' : ''}`}
+              onClick={() => setUserType('pharmacy')}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700 }}>
+                <FiShoppingBag size={16} /> Pharmacy
+              </div>
+              <div className="med-meta" style={{ marginTop: 3 }}>
+                Sell &amp; manage orders
+              </div>
+            </button>
+          </div>
+
           <div className="form-group">
             <label htmlFor="reg-username">Username</label>
             <input
@@ -65,6 +154,7 @@ export default function RegisterForm() {
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              placeholder="Choose a unique username"
               required
             />
           </div>
@@ -77,25 +167,13 @@ export default function RegisterForm() {
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
             />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="reg-type">Account Type</label>
-            <select
-              id="reg-type"
-              className="select"
-              value={userType}
-              onChange={(e) => setUserType(e.target.value)}
-            >
-              <option value="customer">Customer</option>
-              <option value="pharmacy">Pharmacy</option>
-            </select>
           </div>
 
           {userType === 'customer' && (
             <div className="form-group">
-              <label htmlFor="reg-category">Category</label>
+              <label htmlFor="reg-category">Preferred Category</label>
               <select
                 id="reg-category"
                 className="select"
@@ -113,26 +191,51 @@ export default function RegisterForm() {
 
           <div className="form-group">
             <label htmlFor="reg-password">Password</label>
-            <input
-              id="reg-password"
-              type="password"
-              className="input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="input-icon-wrap">
+              <input
+                id="reg-password"
+                type={showPass ? 'text' : 'password'}
+                className="input"
+                style={{ paddingRight: 40 }}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="input-eye-btn"
+                onClick={() => setShowPass((s) => !s)}
+                aria-label={showPass ? 'Hide password' : 'Show password'}
+              >
+                {showPass ? <FiEyeOff size={17} /> : <FiEye size={17} />}
+              </button>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="reg-confirm">Confirm Password</label>
             <input
               id="reg-confirm"
-              type="password"
+              type={showPass ? 'text' : 'password'}
               className="input"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
+            {confirmPassword.length > 0 && (
+              <span
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: passwordsMatch ? 'var(--success)' : 'var(--danger)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
+                {passwordsMatch ? <><FiCheck size={13} /> Passwords match</> : 'Passwords do not match'}
+              </span>
+            )}
           </div>
 
           <button
@@ -141,14 +244,14 @@ export default function RegisterForm() {
             style={{ width: '100%', marginTop: 6 }}
             disabled={submitting}
           >
-            {submitting ? 'Creating account...' : 'Register'}
+            {submitting ? 'Creating account...' : `Register as ${userType === 'pharmacy' ? 'Pharmacy' : 'Customer'}`}
           </button>
         </form>
 
-        <p className="med-meta" style={{ marginTop: 18, textAlign: 'center' }}>
+        <p className="med-meta" style={{ marginTop: 18, textAlign: 'center', marginBottom: 0 }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-            Login
+          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 700 }}>
+            Sign In
           </Link>
         </p>
       </div>

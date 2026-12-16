@@ -7,6 +7,7 @@ import {
   getRefreshToken,
 } from './api'
 import Layout from './components/Navbar'
+import LiveWallpaper from './components/LiveWallpaper'
 import ProtectedRoute from './components/ProtectedRoute'
 import ToastContainer from './components/Toast'
 import Cart from './pages/Cart'
@@ -153,7 +154,9 @@ export default function App() {
   }
 
   return (
-    <Layout user={user} cartCount={cart.total_items} onLogout={handleLogout}>
+    <>
+      <LiveWallpaper />
+      <Layout user={user} cartCount={cart.total_items} onLogout={handleLogout}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login onLoginSuccess={loadSession} />} />
@@ -249,5 +252,6 @@ export default function App() {
       </Routes>
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </Layout>
+    </>
   )
 }
